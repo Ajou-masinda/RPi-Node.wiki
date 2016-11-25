@@ -5,7 +5,7 @@
 ### Install Package
 sudo apt-get install hostapd bridge-utils isc-dhcp-server
 
-# NIC setting
+### NIC setting
     sudo vi /etc/network/interfaces
 
     Add following options
@@ -18,7 +18,7 @@ sudo apt-get install hostapd bridge-utils isc-dhcp-server
     Add following option to bottom of the file
     pre-up iptables-restore < /etc/iptables.ipv4.nat
 
-# hostap setting
+### hostap setting
     sudo vi /etc/hostapd/hostapd.conf (make file)
     
     Add following options
@@ -35,7 +35,29 @@ sudo apt-get install hostapd bridge-utils isc-dhcp-server
     -----------------
     DAEMON_CONF=”/etc/hostapd/hostapd.conf”
 
-#DHCP server setting
+But 'driver nl80211 not found' error was occured. So I built the driver manually.
+(http://linuxwireless.org/en/users/Documentation/hostapd/#Details_of_nl80211)
+
+    (in any directory)
+    git clone git://w1.fi/srv/git/hostap.git
+    cd hostap/hostapd
+
+    cp defconfig .config
+    vi .config
+
+    # CONFIG_DRIVER_NL80211=y --> uncomment
+
+    make
+
+The error related with 'netlink' was occured - install "install/update libnl-1.0pre8" package
+
+    sudo apt-get install libnl-dev
+
+Copy the built file to /usr/sbin
+
+    sudo cp hostapd /usr/sbin/hostapd
+
+### DHCP server setting
 
     sudo vi /etc/dhcp/dhcpd.conf
 
@@ -58,7 +80,7 @@ sudo apt-get install hostapd bridge-utils isc-dhcp-server
     sudo vi /etc/default/isc-dhcp-server
     sudo service isc-dhcp-server restart
 
-# Routing
+### Routing
 
    sudo vi /etc/sysctl.conf
 
@@ -73,3 +95,4 @@ Now turn the Pi into a router with the follow commands:
     sudo iptables -A FORWARD -i eth0 -o wlan0 -m state --state RELATED,ESTABLISHED -j ACCEPT
     sudo iptables -A FORWARD -i wlan0 -o eth0 -j ACCEPT
     sudo sh -c "iptables-save > /etc/iptables.ipv4.nat"
+
