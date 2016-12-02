@@ -1,0 +1,2 @@
+http://192.168.1.196:4242/api/query/last?timeseries=test.test{host=house1}&back_scan=24&resolve=true
+http://192.168.1.196:4242/api/query/last?timeseries=test.test{host=house1}&back_scan=24&resolve=true
